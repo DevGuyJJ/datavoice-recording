@@ -8,21 +8,25 @@ Prerequisites: JDK 17+, Maven 3.9+, Docker, Python 3, OpenSSL.
 
 ```bash
 cp .env.example .env            # then change the passwords
-docker compose up -d            # PostGIS + RabbitMQ
+docker compose up -d            # PostGIS + RabbitMQ in it's own terminal
 scripts/gen-certs.sh            # dev CA + server cert (SAN=localhost) in ./certs
-python3 speech-stub/stub.py &   # HTTPS stub on https://localhost:8443
-mvn spring-boot:run             # Flyway creates the schema; admin/analyst users are bootstrapped from .env
+python3 speech-stub/stub.py &   # HTTPS stub on https://localhost:8443 in it's own terminal
+mvn spring-boot:run             # Flyway creates the schema; admin/analyst users are bootstrapped from .env in it's own terminal
 ```
+
+## VS Code
+
+Install the "Extension Pack for Java" and "Spring Boot Extension Pack", open this folder, and make sure `java -version` is 17+ and `mvn -v` works. Run `DataVoiceApplication` from the Spring Boot Dashboard.
 
 ## Try it
 
 ```bash
-# publish events (RabbitMQ management API)
+# publish events (RabbitMQ management API) in it's own terminal
 scripts/publish-event.sh RecordingStarted evt-001 call-abc-123 dev-42 2026-03-01T10:15:30Z
 scripts/publish-event.sh RecordingStopped evt-002 call-abc-123 dev-42 2026-03-01T10:22:10Z
 scripts/publish-event.sh RecordingStopped evt-002 call-abc-123 dev-42 2026-03-01T10:22:10Z   # duplicate: no-op
 
-# search / download (analyst or admin)
+# search / download (analyst or admin) in a separate terminal
 curl -u analyst:<pw> "localhost:8080/api/recordings?deviceId=dev-42&from=2026-03-01T00:00:00Z&to=2026-03-02T00:00:00Z"
 curl -u analyst:<pw> -OJ localhost:8080/api/recordings/<id>/download
 
@@ -94,7 +98,3 @@ mvn test -Dtest='TlsTrustTest,RecordingFilesTest'     # no Docker needed
 - Basic auth over plain HTTP locally; put it behind TLS for anything real.
 - No publisher confirms on retry/DLQ republish (failure falls back to requeue).
 - Transcription is synchronous; a real service would be queued.
-
-## VS Code
-
-Install the "Extension Pack for Java" and "Spring Boot Extension Pack", open this folder, and make sure `java -version` is 17+ and `mvn -v` works. Run `DataVoiceApplication` from the Spring Boot Dashboard.
