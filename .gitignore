@@ -1,0 +1,11 @@
+target/
+.env
+certs/
+data/
+*.part
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/

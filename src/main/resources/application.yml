@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: recording-service
+  config:
+    # Reads the same .env that docker-compose uses. Optional: real env vars work too.
+    import: optional:file:./.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+  flyway:
+    enabled: true
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBITMQ_DEFAULT_USER}
+    password: ${RABBITMQ_DEFAULT_PASS}
+    listener:
+      simple:
+        acknowledge-mode: manual     # we ack only after the DB commit
+        prefetch: 10
+        concurrency: 1
+        default-requeue-rejected: false
+  jackson:
+    default-property-inclusion: non_null
+
+datavoice:
+  storage:
+    base-dir: ./data/recordings
+  rabbit:
+    max-attempts: 5          # total handling attempts before the message goes to the DLQ
+    retry-delay-ms: 5000     # TTL of the retry queue
+  speech:
+    base-url: https://localhost:8443
+    ca-cert-path: ${SPEECH_CA_CERT_PATH:./certs/ca.crt}
+    timeout-seconds: 10
+    language: en-ZA
+  bootstrap:
+    admin-username: ${BOOTSTRAP_ADMIN_USERNAME:admin}
+    admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+    analyst-username: ${BOOTSTRAP_ANALYST_USERNAME:analyst}
+    analyst-password: ${BOOTSTRAP_ANALYST_PASSWORD:}
