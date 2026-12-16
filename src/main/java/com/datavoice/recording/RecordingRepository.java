@@ -29,9 +29,9 @@ public class RecordingRepository {
             rs.getString("status"), rs.getString("file_path"));
 
     private static final RowMapper<RecordingView> VIEW = (rs, i) -> new RecordingView(
-            rs.getObject("id", UUID.class), rs.getString("call_id"), rs.getString("device_id"),
-            instant(rs, "started_at"), instant(rs, "stopped_at"), rs.getObject("duration_ms", Long.class),
-            rs.getString("status"), rs.getBoolean("has_transcript"));
+        rs.getObject("id", UUID.class), rs.getString("call_id"), rs.getString("device_id"),
+        instant(rs, "started_at"), instant(rs, "stopped_at"), rs.getObject("duration_ms", Long.class),
+        rs.getString("status"), rs.getBoolean("has_transcript"), rs.getString("file_path"));
 
     private final JdbcTemplate jdbc;
 
@@ -88,9 +88,9 @@ public class RecordingRepository {
     /** Filters: device and start-time range only. Pending (start-less) rows are never listed. */
     public List<RecordingView> search(String deviceId, Instant from, Instant to, int limit, int offset) {
         StringBuilder sql = new StringBuilder(
-                "SELECT r.id, r.call_id, r.device_id, r.started_at, r.stopped_at, r.duration_ms, r.status, "
-                        + "EXISTS (SELECT 1 FROM recording_transcript t WHERE t.recording_id = r.id) AS has_transcript "
-                        + "FROM recording_session r WHERE r.started_at IS NOT NULL");
+                "SELECT r.id, r.call_id, r.device_id, r.started_at, r.stopped_at, r.duration_ms, r.status, r.file_path, "
+        + "EXISTS (SELECT 1 FROM recording_transcript t WHERE t.recording_id = r.id) AS has_transcript "
+        + "FROM recording_session r WHERE r.started_at IS NOT NULL");
         List<Object> args = new ArrayList<>();
         if (deviceId != null && !deviceId.isBlank()) {
             sql.append(" AND r.device_id = ?");
