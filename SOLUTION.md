@@ -18,8 +18,7 @@ requirement spanning both the message layer and the schema.
 ## Design and trade-offs
 
 **Idempotency.** `processed_event(event_id)` is a primary key inserted in the
-same transaction as the state change it guards, so a re-delivered message is a
-no-go. A `recording_session.call_id` UNIQUE constraint stops a *resent* start
+same transaction as the state change it guards, so a re-delivered message will not apply. A `recording_session.call_id` UNIQUE constraint stops a *resent* start
 (new event_id, same call) from creating a second row. A Stop that arrives
 before its Start is parked as `STOP_PENDING` rather than rejected, and
 completed once the late Start shows up - trading a slightly more complex state
